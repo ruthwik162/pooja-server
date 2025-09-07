@@ -17,250 +17,281 @@ app.post('/contact', async (req, res) => {
   }
 
   const transporter = nodemailer.createTransport({
-        service: 'gmail',
-        auth: {
-            user: process.env.EMAIL_USER,
-            pass: process.env.EMAIL_PASS,
-        },
-    });
+    service: 'gmail',
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
 
-  // Unified email template for both admin and user
   const createEmailTemplate = (isAdmin) => {
-    const isDarkTheme = !isAdmin;
-    const backgroundColor = isDarkTheme ? '#000000' : '#ffffff';
-    const textColor = isDarkTheme ? '#ffffff' : '#000000';
-    const secondaryTextColor = isDarkTheme ? '#b3b3b3' : '#515154';
-    const headerBg = isDarkTheme ? '#e50914' : 'linear-gradient(135deg, #0071e3 0%, #004e9c 100%)';
-    const messageBg = isDarkTheme ? 'rgba(229, 9, 20, 0.1)' : '#f5f5f7';
-    const footerBg = isDarkTheme ? '#141414' : '#f5f5f7';
-    const footerText = isDarkTheme ? '#808080' : '#86868b';
-    const dividerColor = isDarkTheme ? '#333333' : '#d2d2d7';
-    const accentColor = isDarkTheme ? '#e50914' : '#0071e3';
-    const quoteBorder = isDarkTheme ? '#e50914' : '#0071e3';
-    const quoteBg = isDarkTheme ? 'rgba(229, 9, 20, 0.05)' : 'rgba(0, 113, 227, 0.05)';
+    const subject = isAdmin ? 'New Contact Submission' : 'Thank You for Contacting Me';
 
     return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>${isAdmin ? 'New Contact Submission' : 'Thank You for Contacting Me'}</title>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-        <style>
-          * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-          }
-          body {
-            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: ${backgroundColor};
-            color: ${textColor};
-            margin: 0;
-            padding: 0;
-            line-height: 1.5;
-          }
-          .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background: ${isDarkTheme ? 'linear-gradient(135deg, #141414 0%, #000000 100%)' : '#ffffff'};
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-          }
-          .header {
-            background: ${headerBg};
-            padding: 30px;
-            text-align: center;
-            color: #ffffff;
-          }
-          .header h1 {
-            font-weight: 600;
-            font-size: 28px;
-            margin: 0;
-            letter-spacing: -0.5px;
-          }
-          .content {
-            padding: 30px;
-          }
-          .info-item {
-            margin-bottom: 20px;
-            display: flex;
-          }
-          .label {
-            font-weight: 600;
-            min-width: 80px;
-            color: ${secondaryTextColor};
-          }
-          .value {
-            font-weight: 500;
-            color: ${textColor};
-          }
-          .message-container {
-            background-color: ${messageBg};
-            border-radius: 12px;
-            padding: 20px;
-            margin: 25px 0;
-            border-left: ${isDarkTheme ? '4px solid #e50914' : 'none'};
-          }
-          .message-title {
-            font-weight: 600;
-            font-size: 18px;
-            margin-bottom: 10px;
-            color: ${textColor};
-          }
-          .message-content {
-            white-space: pre-wrap;
-            color: ${textColor};
-            line-height: 1.6;
-          }
-          .footer {
-            background-color: ${footerBg};
-            padding: 20px 30px;
-            text-align: center;
-            font-size: 12px;
-            color: ${footerText};
-            border-top: ${isDarkTheme ? '1px solid #333333' : 'none'};
-          }
-          .divider {
-            height: 1px;
-            background-color: ${dividerColor};
-            margin: 25px 0;
-          }
-          .title {
-            font-weight: 600;
-            font-size: 24px;
-            margin-bottom: 20px;
-            color: ${textColor};
-          }
-          .text {
-            font-size: 16px;
-            margin-bottom: 20px;
-            line-height: 1.6;
-            color: ${textColor};
-          }
-          .quote {
-            font-style: italic;
-            font-size: 16px;
-            color: ${secondaryTextColor};
-            margin: 30px 0;
-            padding: 20px;
-            border-left: 4px solid ${quoteBorder};
-            background-color: ${quoteBg};
-            border-radius: 4px;
-          }
-          .signature {
-            margin-top: 30px;
-          }
-          .name {
-            font-weight: 600;
-            color: ${textColor};
-            font-size: 18px;
-          }
-          .contact {
-            color: ${secondaryTextColor};
-            font-size: 14px;
-          }
-          .highlight {
-            color: ${accentColor};
-          }
-          .button {
-            display: inline-block;
-            background-color: ${accentColor};
-            color: #ffffff;
-            padding: 12px 24px;
-            text-decoration: none;
-            border-radius: 4px;
-            font-weight: 500;
-            margin: 20px 0;
-            border: none;
-            cursor: pointer;
-          }
-          .button:hover {
-            opacity: 0.9;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="header">
-            <h1>${isAdmin ? 'New Contact Submission' : 'Thank You for Contacting Me'}</h1>
-          </div>
-          <div class="content">
-            ${isAdmin ? `
-              <div class="info-item">
-                <span class="label">Name:</span>
-                <span class="value">${name}</span>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      <title>${subject}</title>
+      <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+      <style>
+        /* Reset and basics */
+        body, html {
+          margin: 0; padding: 0; height: 100%;
+          font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+          background-color: #f5f5f7;
+          color: #1d1d1f;
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+        }
+        .container {
+          max-width: 650px;
+          margin: 40px auto;
+          background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+          border-radius: 24px;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.03);
+          padding: 0;
+          overflow: hidden;
+        }
+        .header {
+          background: linear-gradient(135deg, #000000 0%, #2c2c2c 100%);
+          padding: 32px 40px;
+          color: white;
+          text-align: center;
+        }
+        .header h1 {
+          font-weight: 600;
+          font-size: 28px;
+          margin: 0;
+          letter-spacing: -0.5px;
+        }
+        .content {
+          padding: 40px;
+        }
+        h2 {
+          font-weight: 600;
+          font-size: 24px;
+          margin-bottom: 24px;
+          color: #000;
+          letter-spacing: -0.5px;
+        }
+        p {
+          font-size: 16px;
+          line-height: 1.6;
+          margin-bottom: 24px;
+          color: #3c3c4399;
+          font-weight: 400;
+        }
+        .info-card {
+          background: #f8f9fa;
+          border-radius: 16px;
+          padding: 24px;
+          margin-bottom: 32px;
+          border: 1px solid #e9ecef;
+        }
+        .info-row {
+          display: flex;
+          margin-bottom: 16px;
+          align-items: flex-start;
+        }
+        .info-row:last-child {
+          margin-bottom: 0;
+        }
+        .info-label {
+          font-weight: 500;
+          color: #6c757d;
+          width: 80px;
+          flex-shrink: 0;
+          font-size: 14px;
+          letter-spacing: 0.02em;
+        }
+        .info-value {
+          font-size: 16px;
+          font-weight: 400;
+          color: #1d1d1f;
+          flex: 1;
+        }
+        .message-box {
+          background: #f8f9fa;
+          border-radius: 16px;
+          padding: 24px;
+          font-size: 16px;
+          color: #1d1d1f;
+          line-height: 1.6;
+          white-space: pre-wrap;
+          margin-bottom: 32px;
+          border: 1px solid #e9ecef;
+          font-weight: 400;
+        }
+        .button-container {
+          text-align: center;
+          margin: 32px 0;
+        }
+        a.button {
+          display: inline-block;
+          padding: 16px 32px;
+          background: linear-gradient(135deg, #0071e3 0%, #0056b3 100%);
+          color: #fff !important;
+          text-decoration: none;
+          border-radius: 12px;
+          font-weight: 600;
+          font-size: 16px;
+          letter-spacing: 0.02em;
+          transition: all 0.2s ease;
+          box-shadow: 0 4px 12px rgba(0, 113, 227, 0.25);
+        }
+        a.button:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 6px 16px rgba(0, 113, 227, 0.35);
+        }
+        .footer {
+          font-size: 13px;
+          color: #86868b;
+          text-align: center;
+          margin-top: 48px;
+          line-height: 1.4;
+          padding: 24px 40px;
+          background-color: #f8f9fa;
+          border-top: 1px solid #e9ecef;
+        }
+        .signature {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-top: 32px;
+        }
+        .avatar {
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #0071e3 0%, #0056b3 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: white;
+          font-weight: 600;
+          font-size: 24px;
+          margin-right: 16px;
+        }
+        .signature-text {
+          text-align: left;
+        }
+        .signature-name {
+          font-weight: 600;
+          font-size: 18px;
+          color: #1d1d1f;
+          margin-bottom: 4px;
+        }
+        .contact-email {
+          font-weight: 400;
+          font-size: 14px;
+          color: #3c3c4399;
+        }
+        .divider {
+          height: 1px;
+          background: linear-gradient(to right, transparent 0%, #e9ecef 20%, #e9ecef 80%, transparent 100%);
+          margin: 32px 0;
+        }
+        .highlight {
+          background: linear-gradient(120deg, rgba(0, 113, 227, 0.1) 0%, rgba(0, 113, 227, 0) 100%);
+          padding: 2px 4px;
+          border-radius: 4px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>${isAdmin ? 'New Contact Form Submission' : 'Thank You for Reaching Out'}</h1>
+        </div>
+        
+        <div class="content">
+          ${
+            isAdmin
+              ? `
+              <h2>You have a new message from your website</h2>
+              <p>Someone has filled out your contact form. Here are the details:</p>
+              
+              <div class="info-card">
+                <div class="info-row">
+                  <div class="info-label">Name</div>
+                  <div class="info-value">${name}</div>
+                </div>
+                <div class="info-row">
+                  <div class="info-label">Email</div>
+                  <div class="info-value"><a href="mailto:${email}">${email}</a></div>
+                </div>
               </div>
-              <div class="info-item">
-                <span class="label">Email:</span>
-                <span class="value">${email}</span>
+              
+              <h2>Message</h2>
+              <div class="message-box">${message}</div>
+              
+              <div class="button-container">
+                <a href="mailto:${email}" class="button">Reply to ${name}</a>
               </div>
+              `
+              : `
+              <h2>Hi <span class="highlight">${name}</span>,</h2>
+              <p>Thank you for getting in touch! I've received your message and will review it shortly. I typically respond within 24-48 hours.</p>
               
               <div class="divider"></div>
               
-              <div class="message-container">
-                <div class="message-title">Message:</div>
-                <div class="message-content">${message}</div>
-              </div>
-            ` : `
-              <div class="title">Hello ${name},</div>
-              <div class="text">
-                Thank you for reaching out. I've received your message and will get back to you shortly.
+              <p>For your reference, here's what you sent:</p>
+              
+              <div class="info-card">
+                <div class="info-row">
+                  <div class="info-label">Name</div>
+                  <div class="info-value">${name}</div>
+                </div>
+                <div class="info-row">
+                  <div class="info-label">Email</div>
+                  <div class="info-value">${email}</div>
+                </div>
+                <div class="info-row">
+                  <div class="info-label">Message</div>
+                  <div class="info-value" style="white-space: pre-wrap">${message}</div>
+                </div>
               </div>
               
-              <div class="quote">
-                "Success in business is all about making human connections." — Richard Branson
-              </div>
-              
-              <div style="text-align: center;">
-                <a href="mailto:poojameda747@gmail.com" class="button">Reply to this message</a>
+              <div class="button-container">
+                <a href="mailto:poojameda747@gmail.com" class="button">Reply to this Message</a>
               </div>
               
               <div class="signature">
-                <div class="name">Pooja Meda</div>
-                <div class="contact">Email: <span class="highlight">poojameda747@gmail.com</span></div>
+                <div class="avatar">PM</div>
+                <div class="signature-text">
+                  <div class="signature-name">Pooja Meda</div>
+                  <div class="contact-email">poojameda747@gmail.com</div>
+                </div>
               </div>
-            `}
-          </div>
-          <div class="footer">
-            ${isAdmin ? 'Message received via your website contact form.' : 'This is an automated response from my website.'}
-          </div>
+              `
+          }
         </div>
-      </body>
-      </html>
+        
+        <div class="footer">
+          ${isAdmin 
+            ? 'Message received via your website contact form.' 
+            : 'This is an automated response from my website. Please do not reply to this email.'}
+        </div>
+      </div>
+    </body>
+    </html>
     `;
   };
 
-  // Admin Email (to Pooja)
   const adminMailOptions = {
-    from: `"Client Alert" <${process.env.EMAIL_USER}>`,
+    from: `"Website Contact" <${process.env.EMAIL_USER}>`,
     to: ['poojameda747@gmail.com'],
-    subject: `New Project Inquiry from ${name}`,
+    subject: `New Contact: ${name} - ${email}`,
     html: createEmailTemplate(true),
-    attachments: [
-      {
-        filename: 'email_image.png',
-        path: './assets/email_image.png',
-        cid: 'admin_image',
-      },
-    ],
   };
 
-  // Auto-Reply to Client
   const userMailOptions = {
     from: `"Pooja Meda" <${process.env.EMAIL_USER}>`,
     to: email,
-    subject: `We've received your message, ${name}`,
+    subject: `Thanks for contacting me, ${name}!`,
     html: createEmailTemplate(false),
-    attachments: [
-      {
-        filename: 'email_image.png',
-        path: './assets/email_image.png',
-        cid: 'user_image',
-      },
-    ],
   };
 
   try {
